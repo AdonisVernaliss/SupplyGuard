@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_API_BASE_URL } from '$app/env/public';
 	import { onMount } from 'svelte';
-	import { languageNames, translate, type MessageKey } from '$lib/i18n';
+	import { languageNames, translate, type MessageKey } from '#lib/i18n.js';
 	import type {
 		AnalysisReport,
 		HistoryItem,
 		Language,
 		Tab
-	} from '$lib/types';
+	} from '#lib/types.js';
 
-	const API_BASE = (env.PUBLIC_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+	const API_BASE = PUBLIC_API_BASE_URL.replace(/\/$/, '');
 	const languages: Language[] = ['en', 'de', 'ru'];
 
 	let language = $state<Language>('en');
@@ -40,10 +40,13 @@
 		void loadHistory();
 	});
 
+	$effect(() => {
+		document.documentElement.lang = language;
+	});
+
 	async function setLanguage(next: Language) {
 		language = next;
 		localStorage.setItem('supplyguard-language', next);
-		document.documentElement.lang = next;
 		if (report) {
 			await localizeReport(report.id);
 		}
@@ -161,10 +164,6 @@
 		return value;
 	}
 </script>
-
-<svelte:head>
-	<html lang={language}></html>
-</svelte:head>
 
 <header class="topbar">
 	<div class="shell topbar-inner">
